@@ -1,0 +1,10 @@
+Design  Mass (lbm)     Peak x/y (in)       Max |stress| (ksi)   (rounded displays)
+W1      389.33416973   0.249642970074562   20.73926674
+W2      389.33416973   0.249607123372819   20.75127177
+W3      389.33416973   0.249816606457768   20.75511596
+R1      389.45787362   0.249648452949211   20.70081792
+R2      389.45787362   0.249602612360093   20.71283826
+R3      389.45787362   0.249791186009012   20.71730750
+T       389.07016973   0.250009349868269   20.68281304
+672 force equations, 1008 stress tests and 112 roof components checked.
+Only the two tied Case I components of T exceed 0.25 in. Both equal the switch.

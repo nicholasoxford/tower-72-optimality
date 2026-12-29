@@ -1,0 +1,360 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.08in,top=.96in,bottom=1.05in,footskip=25pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tikz,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Lean proof of global optimality for the discrete 72-bar tower},pdfauthor={Nicholas Oxford},pdfsubject={Discrete structural optimization and formal verification in Lean}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\mass}{\mathrm{lbm}}
+\newcommand{\inch}{\mathrm{in}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\tr}{^{\mathsf T}}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{3pt}
+\setlength{\textfloatsep}{15pt plus 2pt minus 2pt}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\textfraction}{.10}
+\raggedbottom
+\title{\vspace{-1.7em}A Lean proof of global optimality for the\\discrete 72-bar tower}
+\author{Nicholas Oxford}
+\date{December 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove global optimality in Lean 4 for the two-load, fixed-topology 72-bar tower with 64 available cross sections and no Euler buckling constraint. Among $64^{16}$ assignments, exactly three attain the minimum of $389.33416973$ lbm and three attain the next distinct mass of $389.45787362$ lbm, both rounded. A lighter published design becomes feasible when the horizontal displacement limit increases by approximately $9.35\times10^{-6}$ in. We prove that no smaller relaxation permits any improvement. The proof converts virtual-work inequalities into sums of integer scores over groups of members. A complete finite search excludes all other candidates, and exact algebraic displacement vectors certify attainment.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Several algorithms return 72-bar towers weighing about $389.334$ lbm, while one published design weighs $389.070$ lbm \cite[Table~10]{pham}. Its horizontal displacement exceeds the prescribed limit by less than $10^{-5}$ in. Rejecting this design still leaves a question. Could another, feasible assignment do better?
+
+We study the discrete instance without Euler buckling in Shahabsafa et al.\ \cite[Sec.~5.1.2 and Table~11 of the preprint]{shah}. Their neighborhood search reached $389.33$ lbm. A separate full mixed-integer run retained a $32.61\%$ optimality gap after 120 hours. That gap measures the separation between a bound and an incumbent in that run.
+
+We determine all minimizers, the next feasible mass and the first displacement limit admitting an improvement. Our key step is to choose trial fields whose corrections affect only the extensions in a single group of bars. This allows us to exclude families of assignments without solving a new elasticity problem for each one. Lean verifies the inequalities, search coverage and equilibrium solutions.
+
+\subsection{Related work}
+Stolpe \cite{stolpe} surveys discrete truss optimization. Rasmussen and Stolpe \cite{rasmussen} use a parallel cut-and-branch method for global truss topology optimization. Br\"utting, Senatore and Fivet \cite{brutting} compare mixed-integer formulations for discrete sizing and topology, and Fakhimi et al.\ \cite{fakhimi} analyze multi-load sizing and extend a neighborhood search. Bounds for linear outputs of elasticity problems have a separate history in complementary energy and duality \cite{pares}. Here the topology is fixed. We use two output bounds to certify a particular finite catalog problem.
+
+The three minimizing assignments already occur in Table~10 of Pham et al.\ \cite{pham}. In our notation, IMBA and hGMO yield $W_1$, aeDE and MOCA yield $W_2$, and MGA yields $W_3$. The lighter CETDE assignment is $T$. Nguyen et al.\ \cite{nguyen} have already observed its constraint violation. Our question is whether \emph{any} assignment can improve on the three tied designs, both at the nominal limit and under small relaxations.
+
+\section{The benchmark}\label{sec:model}
+The four corners of level $i\in\{0,\ldots,4\}$ have coordinates $(60\xi,60\eta,60i)$ in inches, where $\xi,\eta\in\{-1,1\}$. The four base nodes are fixed in all directions. Story $i$, counted from the base, joins levels $i-1$ and $i$. Members meet at ideal pins. Diagonals cross without an intermediate joint. There are 48 free translations. Only linear axial deformation contributes to the stiffness.
+
+\begin{table}[htbp]
+\centering
+\caption{Member groups in story $i$. Each group has one independent area.}\label{tab:bars}
+\small
+\begin{tabular}{@{}clrr@{}}\toprule
+Area & Members & Count & Length (in)\\\midrule
+$A_i$ & Vertical posts & 4 & 60\\
+$B_i$ & Side braces, two per face & 8 & $60\sqrt5$\\
+$C_i$ & Edges of the upper square & 4 & 120\\
+$D_i$ & Diagonals of the upper square & 2 & $120\sqrt2$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Each of the 16 areas in Table~\ref{tab:bars} is chosen from the same 64-element catalog in Appendix~\ref{sec:catalog}. The elastic modulus is $E=10{,}000$ ksi and the density is $\rho=0.1$ lbm/in$^3$. Let $S_e$ and $L_e$ be the area and length of bar $e$. With areas in square inches the mass in lbm is
+\begin{equation}\label{eq:mass}
+ M=\sum_e \rho S_eL_e
+  =\sum_{i=1}^{4}(24A_i+48\sqrt5\,B_i+48C_i+24\sqrt2\,D_i).
+\end{equation}
+The external loads are independent of the chosen areas. Case I applies $(5,5,-5)$ kip to the roof corner $\xi=\eta=-1$. Case II applies $(0,0,-5)$ kip to each roof corner. All other external forces at free joints vanish.
+
+For a bar from node $s$ to node $t$, let $\ell_e$ be the vector joining them in inches. The row $R_e$ places $-\ell_e\tr$ at $s$ and $\ell_e\tr$ at $t$, omitting fixed coordinates. A displacement $v\in\R^{48}$ under the load vector $P$ must satisfy
+\begin{equation}\label{eq:equil}
+  \sum_e \frac{ES_e}{L_e^3} R_e\tr (R_ev) = P,
+  \qquad \sigma_e=\frac{E R_ev}{L_e^2}.
+\end{equation}
+Write $\mathcal F(d)$ for assignments admitting solutions to \eqref{eq:equil} under both loads with $|\sigma_e|\le25$ ksi for every bar and $|v_x|,|v_y|\le d$ at each roof corner. The displacement limit applies separately to each horizontal component. The nominal value is $d_0=1/4$ in. All inequalities are inclusive. There is no feasibility tolerance, buckling condition or self-weight load.
+
+\begin{lemma}\label{lem:unique}
+For a catalog assignment, the equilibrium response to a given load is unique whenever it exists.
+\end{lemma}
+\begin{proof}
+Order the free nodes by level, with the translations at each node ordered $z,x,y$. For each node take the post and the two side braces rising to it, first the brace across the $x$ direction and then the one across $y$. Earlier levels contribute only earlier columns. The three rows at the new node have nonzero successive pivots in the specified order. Thus the 48 selected rows form a nonsingular triangular subsystem. If $w$ is the difference of two solutions, taking the scalar product of the difference equation with $w$ gives $\sum_e ES_e(R_ew)^2/L_e^3=0$. All coefficients are positive, so the selected rows annihilate $w$ and $w=0$.
+\end{proof}
+
+\clearpage
+\section{Main results}\label{sec:results}
+In Table~\ref{tab:seven}, $b_j$ is $(563,563,563,563)$ with 442 in position $j$, for $j=1,2,3$.
+
+\begin{table}[htbp]
+\centering
+\caption{Seven designs. Each column lists the four stories from base to roof. The area unit is $0.001$ in$^2$. Each indexed family has three members.}\label{tab:seven}
+\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Design & $A$ & $B$ & $C$ & $D$\\\midrule
+$W_j$ & 1990, 1228, 563, 196 & $b_j$ & 111, 111, 111, 391 & 111, 111, 111, 563\\
+$R_j$ & 1800, 1266, 563, 196 & $b_j$ & 111, 111, 111, 442 & 111, 111, 111, 602\\
+$T$ & 1800, 1266, 602, 196 & $b_2$ & 111, 111, 111, 442 & 111, 111, 111, 563\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[First two feasible masses]\label{thm:min}
+Over $\mathcal F(d_0)$ the minimum and the least mass strictly greater than that minimum, in lbm, are respectively
+\begin{align}
+ M_* &= (130200+102288\sqrt5+21504\sqrt2)/1000,\label{eq:opt}\\
+ M_R &= (129000+102288\sqrt5+22440\sqrt2)/1000.\label{eq:next}
+\end{align}
+Precisely $W_1,W_2,W_3$ attain $M_*$. Precisely $R_1,R_2,R_3$ attain $M_R$.
+\end{theorem}
+
+Only the story carrying the smaller braces varies among the $W_j$ (Figure~\ref{fig:towers}). The gap $M_R-M_*=0.936\sqrt2-1.2$ is about $0.123704$ lbm.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \story/\xx/\val in {1/0/0.249643,2/4.6/0.249607,3/9.2/0.249817}{
+\begin{scope}[xshift=\xx cm]
+\foreach \i in {1,2,3,4}{
+\pgfmathsetmacro{\bot}{(\i-1)*.79}\pgfmathsetmacro{\topp}{\i*.79}
+\draw[black,line width=.65pt] (0,\bot)--(0,\topp)--(1.58,\topp)--(1.58,\bot);
+\ifnum\i=\story
+\draw[black,dashed,line width=.77pt] (0,\bot)--(1.58,\topp) (0,\topp)--(1.58,\bot);
+\node[right,font=\footnotesize] at (1.63,\bot+.395) {$0.442$};
+\else
+\draw[black!75,line width=.65pt] (0,\bot)--(1.58,\topp) (0,\topp)--(1.58,\bot);
+\fi
+\foreach \x in {0,1.58} \fill (\x,\topp) circle(.037);
+}
+\draw[line width=1pt] (-.14,0)--(.14,0) (1.44,0)--(1.72,0);
+\node[above,font=\small] at (.79,3.25) {$W_{\story}$};
+\node[below,font=\small] at (.79,-.09) {\val\ in};
+\end{scope}}
+\end{tikzpicture}
+\caption{One face of each minimizer. Dashed braces have area $0.442$ in$^2$, the other side braces $0.563$ in$^2$. The displacements below the towers are peak horizontal values from the independent arithmetic check, rounded to six decimals.}\label{fig:towers}
+\end{figure}
+
+\begin{theorem}[First improvement]\label{thm:switch}
+Let $d_*$ be the exact Case I $x$-displacement of the loaded corner of $T$. In inches,
+\begin{equation}\label{eq:bracket}
+ 0.2500093498682694 < d_* < 0.2500093498682695 .
+\end{equation}
+For every $d\ge0$,
+\[
+  \big(\exists\,a\in\mathcal F(d)\ \text{with}\ M(a)<M_*\big)
+    \quad\Longleftrightarrow\quad d\ge d_* .
+\] For $d_0\le d<d_*$ the three $W_j$ remain the only minimizers. For $d_*\le d\le0.250010$~in, the sole minimizer is $T$, whose mass is $M_T=M_*-0.264$ lbm.
+\end{theorem}
+
+The endpoints of \eqref{eq:bracket} lie on opposite sides of the transition. In particular the lower endpoint still excludes $T$. The excess $d_*-d_0$ is approximately $0.23749$ micrometres. Rounding roof displacements to four decimal places in inches before testing feasibility would conceal the violation.
+
+\section{A necessary inequality for a measured response}\label{sec:bounds}
+
+\subsection{Normalization and output directions}
+Let $r_e=R_e/60$, $n_e=L_e^2/60^2$, $v=0.03u$ and $P=5f$. Substituting in \eqref{eq:equil} and clearing the denominators gives
+\begin{equation}\label{eq:norm}
+ \sum_e k^0_e r_e\tr (r_eu)=800000 f,\qquad
+ k^0_e=\frac{800000S_e}{n_e\sqrt{n_e}},\qquad
+ |r_eu|\le 5n_e .
+\end{equation}
+Here $n_e$ takes values $1,5,4,8$ in the row order of Table~\ref{tab:bars}. For integer area codes $a,b,c,h$, the corresponding coefficients $k_e^0$ are $800a$, $32b\sqrt5$, $100c$ and $25h\sqrt2$. Each \emph{horizontal} roof component satisfies $|u_j|\le100d/3$.
+
+For each load choose a linear response $g\tr u$ that feasibility bounds above. For Case I use the sum of the two horizontal translations at the loaded corner, bounded by $200d/3$. For Case II use the negative sum of $r_eu$ on the four posts of the top story. Each has $n_e=1$, so the stress bound gives a sum of at most 20. These two responses suffice for exclusion. Attainment requires checking every constraint in Section~\ref{sec:model}.
+
+Set $Q=10^{12}$, $T_0=3\cdot10^8$, $x=T_0u$, $k_e=Qk_e^0$, and let $F=800000QT_0 f$ and $G=800000QT_0 g$. We now have $\sum_e k_e r_e\tr r_e x=F$. If $g\tr u\le h_0$, the corresponding scaled bound is $G\tr x\le H$, with $H=800000QT_0^2h_0$.
+
+\begin{lemma}[Virtual work]\label{lem:bound}
+Let $y\in\R^{48}$ be a trial displacement and let the signed quantities $p_e$ satisfy
+\begin{equation}\label{eq:balance}
+ 2\sum_e r_e\tr p_e=G-F .
+\end{equation}
+Writing $X_e=r_ex$ and $Y_e=r_ey$, we have
+\begin{equation}\label{eq:square}
+ G\tr x=(F+G)\tr y-\sum_e\left(k_eY_e^2+\frac{p_e^2}{k_e}\right)
+             +\sum_e k_e\left(X_e-Y_e+\frac{p_e}{k_e}\right)^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the last square. Terms in $Y_e^2$ and $p_e^2$ cancel the subtracted terms. Equilibrium gives $\sum k_eX_e^2=F\tr x$ and $\sum k_eX_eY_e=F\tr y$. By \eqref{eq:balance}, $2\sum p_e(X_e-Y_e)=(G-F)\tr(x-y)$. Collecting terms gives $G\tr x$.
+\end{proof}
+
+\subsection{Rounding in the safe direction}
+For integer $p_e$ and $y$, choose integer bounds $0<k_e^-\le k_e\le k_e^+$. For the radical factors we use $\lfloor Q\sqrt{2}\rfloor=1414213562373$ and $\lfloor Q\sqrt{5}\rfloor=2236067977499$, increasing each by one for its upper bound. The brackets follow by squaring integers. Dropping the nonnegative squares in \eqref{eq:square} and increasing each subtracted term proves the necessary condition
+\begin{equation}\label{eq:cut}
+ (F+G)\tr y-\sum_e\left(k_e^+Y_e^2+
+           \left\lceil p_e^2/k_e^-\right\rceil\right)\le H .
+\end{equation}
+An underestimate of the left side may allow an infeasible candidate to survive. It cannot exclude an assignment satisfying the original constraints.
+
+\section{From response bounds to a finite search}\label{sec:search}
+For each story combine $(A_i,B_i)$ into one option with $64^2$ choices, and retain $C_i$ and $D_i$ as separate options. The 12 resulting groups, indexed by $q$, partition the bars. There are $(64^2\cdot64\cdot64)^4=64^{16}=2^{96}$ distinct assignments. Grouping leaves all area choices independent.
+
+\subsection{A local correction to the trial field}
+For each load and certificate row fix $y_0$ and the balanced $p_e$. Put $y=y_0+\sum_{i=1}^4\delta_i$ where $\delta_i$ depends on the option $(A_i,B_i)$ alone. At a corner $(\xi,\eta)$ of level $j\ge i$, prescribe
+\begin{equation}\label{eq:mode}
+  \delta_i(j,\xi,\eta)=
+  \big(s-(j-i)\alpha,\ s-(j-i)\alpha,\ z+\alpha(\xi+\eta)\big).
+\end{equation}
+Below level $i$ the correction is zero. The integers $s,\alpha,z$ may depend on the story, option, load and certificate row.
+
+\begin{lemma}\label{lem:local}
+Only the posts and side braces of story $i$ can have $r_e\delta_i\ne0$.
+\end{lemma}
+\begin{proof}
+Both ends of a member below level $i$ are fixed by the correction. For a member whose two endpoints have levels at least $i$, let the grid difference be $(a,b,c)$. The displacement difference is $(-c\alpha,-c\alpha,(a+b)\alpha)$, whose dot product with $(a,b,c)$ vanishes. The only remaining members cross from level $i-1$ to level $i$.
+\end{proof}
+
+Write $o_q$ for the option of group $q$ and $\Delta_q$ for its correction, zero for a horizontal group. Lemma~\ref{lem:local} gives $Y_e=r_e(y_0+\Delta_q)$ for $e$ in group $q$. Subtracting $(F+G)\tr y_0$ from \eqref{eq:cut} yields $\sum_q C_q(o_q)\le B$, with
+\begin{align}
+ C_q(o_q)&=(F+G)\tr\Delta_q-\sum_{e\in q}
+ \left(k_e^+(r_e(y_0+\Delta_q))^2+\left\lceil p_e^2/k_e^-\right\rceil\right),
+ \label{eq:score}\\
+ B&=H-(F+G)\tr y_0.\nonumber
+\end{align}
+Thus each score is a function of just one option despite the coupling in the equilibrium equations.
+
+\subsection{Selecting and combining inequalities}
+The trial data reflect a choice of reference areas. At a reference design we solve two auxiliary systems with right sides proportional to $(f+g)/2$ and $(g-f)/2$. The first suggests a displacement, while the second suggests forces. We round the 24 horizontal member quantities and then solve for the other 48 from the roof down to enforce \eqref{eq:balance} exactly. The trial designs need not belong to the catalog.
+
+The selection of rows is heuristic. We varied the reference areas and weights, tested the number of options left after trimming and used surviving partial assignments to select additional inequalities. The archived generator fixes these choices. Each row is checked from its integer data, so the proof needs neither convergence of the selection procedure nor accuracy of the floating-point solves. For the larger window a seventeenth row uses only the Case I response.
+
+To restrict the search to $M\le m$, bound the contribution of group $q$ to $1000QM$ from below by $m_q^-$ and the cutoff $1000Qm$ from above by $m^+$ using the same radical brackets. For row weights $\mu,\lambda,\tau\ge0$ and $K=800T_0^2$, form
+\begin{align}
+ a_q&=\mu K m_q^-+\lambda C_{q,\mathrm I}+\tau C_{q,\mathrm{II}},\nonumber\\
+ b&=\mu K m^++\lambda B_{\mathrm I}+\tau B_{\mathrm{II}} .\label{eq:combine}
+\end{align}
+For example, the first row uses $(100,1985,0)$. The scale $D=10^8 K$ keeps the stored scores small. Every feasible design in the mass window satisfies
+\begin{equation}\label{eq:floor}
+ \sum_q\lfloor a_q/D\rfloor\le
+ \left\lfloor\sum_q a_q/D\right\rfloor\le\lfloor b/D\rfloor .
+\end{equation}
+The first inequality holds for signed scores because the sum of their floors is an integer bounded by the sum of the unfloored terms.
+
+\begin{proposition}[Coverage]\label{prop:search}
+Every feasible design in the mass window survives the following traversal. First trim the domains with the first row alone. Then visit the reduced domains from the roof down, discarding a partial assignment when it exceeds any residual budget after the normalization below.
+\end{proposition}
+\begin{proof}
+For each row and each group subtract the minimum score over that group's current domain. Subtract the sum of these minima from the row's budget. This preserves the inequality and leaves all scores nonnegative. A passing assignment therefore fits the first row's budget even when only one of its groups is considered. It survives trimming. Recompute the minima on the reduced domains. At any subsequent node, the remaining part of a passing assignment fits the residual budgets. Choosing its next option cannot overspend, since the remaining scores are nonnegative. Subtracting that option's scores preserves the assertion for the next node. Induction over the groups retains a complete path for every passing assignment. Necessity follows from \eqref{eq:floor}.
+\end{proof}
+
+\section{Certificate verification and proof of the results}\label{sec:proof}
+\begin{table}[htbp]
+\centering
+\caption{Certificate traversals. Internal node counts describe the supplementary Python implementation. Lean verifies that every survivor belongs to the indicated list.}\label{tab:search}
+\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Search & $d$ (in) & $m$ (lbm) & Rows & Internal nodes & Survivors\\\midrule
+Nominal & 0.250000 & $M_*$ & 16 & 16,486 & $W_1,W_2,W_3$\\
+Extended & 0.250010 & 389.458 & 17 & 19,996 & All seven in Table~\ref{tab:seven}\\\bottomrule
+\end{tabular}
+\end{table}
+
+The Lean evaluation in \texttt{FastReplay.lean} verifies that every nominal survivor belongs to the three-element list in Table~\ref{tab:search}. The extended computation in \texttt{WindowReplay.lean} checks inclusion in the seven-element list. Both use the same grouped scores, with changed budgets for the wider limits. The sparse implementation is linked to the defining score by \texttt{fastScore\_eq}. Proposition~\ref{prop:search} turns the two inclusions into exclusions of all other feasible competitors in the respective windows.
+
+\subsection{Attainment by exact substitution}
+Each design in Table~\ref{tab:seven} has one stored displacement vector per load. Every coordinate has the form
+\[
+  (a+b\sqrt2+c\sqrt5+h\sqrt{10})/N,\qquad
+  a,b,c,h\in\Z,\quad N\in\Z_{>0},
+\]
+with one denominator per vector. Multiplication by $\sqrt2$ sends the coefficient tuple to $(2b,a,2h,c)$ and multiplication by $\sqrt5$ sends it to $(5c,5h,a,b)$. These rules reduce substitution in \eqref{eq:norm} to integer arithmetic. The checker verifies all $14\cdot48=672$ scalar equilibrium equations and all $14\cdot72=1008$ stress bounds. For inequalities it bounds the radicals in the appropriate direction for the sign of each coefficient.
+
+All six $W_j,R_j$ designs meet the nominal limit under both loads. For $T$, Case II meets the nominal limit. In Case I, each coordinate either agrees exactly with the loaded corner's $x$-coordinate or satisfies the nominal bound. In zero-based order the loaded coordinate is 36. The exact threshold is $0.03u_{36}$ for that solution. Bounding $\sqrt2,\sqrt5,\sqrt{10}$ between successive multiples of $10^{-40}$ gives \eqref{eq:bracket}. Lemma~\ref{lem:unique} excludes an alternative equilibrium with smaller displacement.
+
+\subsection{Proofs of the two theorems}
+\begin{proof}[Proof of Theorem~\ref{thm:min}]
+Substitution of Table~\ref{tab:seven} in \eqref{eq:mass} gives \eqref{eq:opt}, \eqref{eq:next} and $M_T=M_*-0.264$. The three distinct $W_j$ attain the nominal cutoff, and the nominal search excludes every other assignment at or below it. Now $M_T<M_*<M_R<389.458$ lbm. Any nominally feasible design at or below $M_R$ also belongs to the extended window. Its list contains only the $W_j$, the three distinct feasible $R_j$ and $T$. The latter violates the nominal displacement constraint by \eqref{eq:bracket}. This proves both claims.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:switch}]
+Feasibility is monotone in $d$. For $d<d_*$ any design lighter than $M_*$ and feasible at $d$ would survive the extended search. Only $T$ has the requisite mass, but its unique response requires $d\ge d_*$. At $d_*$, $T$ is feasible and remains feasible for every larger limit. The same seven-design list shows that the three $W_j$ are the only minimizers from $d_0$ to just below $d_*$ and that $T$ alone minimizes from $d_*$ through $0.250010$ in. The argument gives no uniqueness assertion beyond that interval.
+\end{proof}
+
+\section{Formalization and scope}\label{sec:formal}
+In the \texttt{Tower} namespace, \texttt{Physical} is the nominal predicate. The predicate \texttt{AtLimit} varies only the horizontal roof bound. The theorems \texttt{physical\_iff}, \texttt{atLimit\_iff} and \texttt{weight\_eq} link the physical equations and mass sum to their normalized counterparts over the reals.
+
+The proof uses Lean 4.24.0 and mathlib v4.24.0. The command \texttt{native\_decide} evaluates finite integer predicates using compiled code. The main axiom reports list \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, \texttt{Lean.ofReduceBool} and \texttt{Lean.trustCompiler}. Thus the trusted base includes native compilation. There are no project-defined axioms or proof placeholders. The Python generators and supplementary search are outside this base.
+
+To audit the model, compare \texttt{Model.lean} and \texttt{Units.lean} with Section~\ref{sec:model} and the benchmark specification \cite{shah}. The theorem does not cover continuous areas, different member groupings, changes in loading or Euler buckling. It makes no claim about the safety of a constructed tower.
+
+\paragraph{Code and data availability.}
+The supplement \texttt{Tower-72-Preprint.zip} includes all 31 Lean modules, integer certificates, build logs, checksums and reproduction scripts. In \texttt{Tower72.lean}, see \texttt{minimum} and \texttt{classification} for the nominal optimum. The file \texttt{Results.lean} gives the next mass in \texttt{second\_minimum} and its minimizers in \texttt{second\_iff}. The transition is proved in \texttt{first\_change}, \texttt{before\_change} and \texttt{after\_change}.
+
+\paragraph{Use of AI tools.}
+OpenAI's ChatGPT and Codex assisted with the mathematical argument, implementation, computational checks and manuscript preparation.
+
+\paragraph{Certificate conventions.}
+The code traverses stories from roof to base, reversing the order in Table~\ref{tab:seven}. Each story contributes $(A_i,B_i)$, $(C_i,0)$ and $(D_i,0)$ in integer codes. The unused second entries are fixed. The 16 rows in \texttt{cuts.txt} and the additional row in \texttt{extra\_cut.txt} each contain three weights and two blocks of 128 signed integers. Each block encodes 72 bar quantities, 48 trial translations and eight parameters for the local corrections in \eqref{eq:mode}.
+
+The files \texttt{witnesses.txt} and \texttt{extra\_vectors.txt} store vector pairs for $W_1,W_2,W_3$ and $R_1,R_2,R_3,T$, respectively, Case I first. Levels run upward, corners cycle from $(-1,-1)$ through $(1,-1),(1,1),(-1,1)$, and components run $x,y,z$.
+
+\clearpage\appendix
+\section{Cross-section catalog}\label{sec:catalog}
+The integer codes from the appendix of \cite{shah} are listed below in units of $10^{-3}$ in$^2$. Division by 1000 gives the physical area.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+111&141&196&250&307&391&442&563\\
+602&766&785&994&1000&1228&1266&1457\\
+1563&1620&1800&1990&2130&2380&2620&2630\\
+2880&2930&3090&3130&3380&3470&3550&3630\\
+3840&3870&3880&4180&4220&4490&4590&4800\\
+4970&5120&5740&7220&7970&8530&9300&10850\\
+11500&13500&13900&14200&15500&16000&16900&18800\\
+19900&22000&22900&24500&26500&28000&30000&33500\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+This catalog gives 4,096 possible $(A_i,B_i)$ pairs per story. The first inequality reduces the four pair domains, from the roof down, to 18, 93, 84 and 89 options at the nominal cutoff. The extended cutoff leaves 19, 93, 84 and 91 options. These counts are from the separate integer replay.
+
+\begin{thebibliography}{8}
+\small\raggedright
+\bibitem{shah}
+M.~Shahabsafa, A.~Mohammad-Nezhad, T.~Terlaky, L.~Zuluaga, S.~He, J.~T.~Hwang and J.~R.~R.~A.~Martins.
+A novel approach to discrete truss design problems using mixed integer neighborhood search.
+\emph{Structural and Multidisciplinary Optimization} \textbf{58} (2018), 2411--2429.
+\doi{10.1007/s00158-018-2099-8}.
+\href{https://websites.umich.edu/mdolaboratory/pdf/Shahabsafa2018a.pdf}{University of Michigan preprint}.
+
+\bibitem{pham}
+V.~H.~S.~Pham, N.~T.~N.~Dang and V.~N.~Nguyen.
+Efficient truss design: A hybrid geometric mean optimizer for better performance.
+\emph{Applied Computational Intelligence and Soft Computing} \textbf{2024} (2024), Article 4216718.
+\doi{10.1155/2024/4216718}.
+
+\bibitem{nguyen}
+A.-V.~Nguyen, T.-C.~Vu, B.-D.~Nguyen, H.-A.~Pham and R.~V.~Rao.
+Weighted $k$-NNC: An efficient computation reduction method for metaheuristic-based structural optimization.
+\emph{Computer Modeling in Engineering \& Sciences} \textbf{147} (2026), no.~1, Article 15.
+\doi{10.32604/cmes.2026.080453}.
+
+\bibitem{stolpe}
+M.~Stolpe.
+Truss optimization with discrete design variables: A critical review.
+\emph{Structural and Multidisciplinary Optimization} \textbf{53} (2016), 349--374.
+\doi{10.1007/s00158-015-1333-x}.
+
+\bibitem{rasmussen}
+M.-L.~H.~Rasmussen and M.~Stolpe.
+Global optimization of discrete truss topology design problems using a parallel cut-and-branch method.
+\emph{Computers \& Structures} \textbf{86} (2008), 1527--1538.
+\doi{10.1016/j.compstruc.2007.05.019}.
+
+\bibitem{brutting}
+J.~Br\"utting, G.~Senatore and C.~Fivet.
+MILP-based discrete sizing and topology optimization of truss structures: New formulation and benchmarking.
+\emph{Structural and Multidisciplinary Optimization} \textbf{65} (2022), Article 277.
+\doi{10.1007/s00158-022-03325-7}.
+
+\bibitem{fakhimi}
+R.~Fakhimi, M.~Shahabsafa, W.~Lei, S.~He, J.~R.~R.~A.~Martins, T.~Terlaky and L.~F.~Zuluaga.
+Discrete multi-load truss sizing optimization: Model analysis and computational experiments.
+\emph{Optimization and Engineering} \textbf{23} (2022), 1559--1585.
+\doi{10.1007/s11081-021-09672-6}.
+
+\bibitem{pares}
+N.~Par\'es, J.~Bonet, A.~Huerta and J.~Peraire.
+The computation of bounds for linear-functional outputs of weak solutions to the two-dimensional elasticity equations.
+\emph{Computer Methods in Applied Mechanics and Engineering} \textbf{195} (2006), 406--429.
+\doi{10.1016/j.cma.2004.10.013}.
+\end{thebibliography}
+\end{document}

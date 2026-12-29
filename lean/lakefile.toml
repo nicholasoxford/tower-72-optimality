@@ -1,0 +1,12 @@
+name = "tower72"
+version = "1.0.0"
+defaultTargets = ["Tower72"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.24.0"
+
+[[lean_lib]]
+name = "Tower72"
+roots = ["Algebra", "Bounds", "Cardinality", "Combine", "Cuts", "Data", "Fast", "FastReplay", "FinishDFS", "Gauge", "Limit", "Mass", "Model", "Optimal", "Primal", "PrimalCore", "PrimalRad", "Results", "Rigidity", "Search", "Sound", "Tower72", "Units", "Validate", "Window", "WindowMass", "WindowPrimal", "WindowRad", "WindowReplay", "WindowSearch", "Work"]

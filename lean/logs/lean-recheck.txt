@@ -1,0 +1,115 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Model OK 45.01 s
+Cuts OK 7.83 s
+Search OK 9.62 s
+PrimalRad OK 12.1 s
+Units OK 15.72 s
+Bounds OK 16.96 s
+Data OK 7.15 s
+Algebra OK 24.9 s
+Fast OK 10.97 s
+Gauge OK 9.89 s
+FinishDFS OK 10.78 s
+Cardinality OK 6.86 s
+'Tower.design_count' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+
+PrimalCore OK 8.85 s
+Window OK 4.82 s
+Combine OK 6.04 s
+Mass OK 10.95 s
+Validate OK 7.18 s
+Work OK 4.76 s
+Limit OK 18.3 s
+Primal OK 34.4 s
+'Tower.attained' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+
+WindowMass OK 20.63 s
+Rigidity OK 12.02 s
+'Tower.rigidity' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.equilibrium_unique' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+
+Sound OK 5.6 s
+WindowRad OK 11.06 s
+FastReplay OK 74.84 s
+'Tower.fast_computation' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+
+WindowSearch OK 9.66 s
+Optimal OK 10.05 s
+'Tower.no_lighter' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.exactly_three' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+
+WindowPrimal OK 23.66 s
+'Tower.runners_feasible' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Tower.switch_bounds' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.challenger_feasible' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Tower.switch_required' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+
+Tower72 OK 13.23 s
+Tower.lightest (d : D) (hd : Physical d) : (130200 + 102288 * √5 + 21504 * √2) / 1000 ≤ weight d
+Tower.minimum : IsLeast {x | ∃ d, Physical d ∧ weight d = x} optimum
+Tower.classification :
+  (win 1 ≠ win 2 ∧ win 1 ≠ win 3 ∧ win 2 ≠ win 3) ∧
+    ∀ (d : D), Physical d ∧ weight d = optimum ↔ d = win 1 ∨ d = win 2 ∨ d = win 3
+Tower.optimal_design_count : ∃ s, s.card = 3 ∧ ∀ (d : D), d ∈ s ↔ Physical d ∧ weight d = optimum
+Tower.unique_response {d : D} (hd : Physical d) (one : Bool) : ∃! v, Meets d one v
+Tower.design_count : assignments.card = 79228162514264337593543950336
+Tower.decimal_bounds : 3893341697277 / 10000000000 < optimum ∧ optimum < 3893341697278 / 10000000000
+'Tower.lightest' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.minimum' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.classification' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.optimal_design_count' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Tower.unique_response' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Tower.decimal_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+WindowReplay OK 68.18 s
+'Tower.windowClass' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+
+Results OK 15.57 s
+Tower.second_minimum : IsLeast {m | optimum < m ∧ ∃ d, Physical d ∧ weight d = m} runnerMass
+Tower.second_iff (d : D) : Physical d ∧ weight d = runnerMass ↔ d = runner 1 ∨ d = runner 2 ∨ d = runner 3
+Tower.first_change (x : ℝ) : (∃ d, AtLimit x d ∧ weight d < optimum) ↔ switch ≤ x
+Tower.before_change {x : ℝ} (lo : 1 / 4 ≤ x) (hi : x < switch) :
+  IsLeast {m | ∃ d, AtLimit x d ∧ weight d = m} optimum ∧ ∀ (d : D), AtLimit x d ∧ weight d = optimum ↔ IsWinner d
+Tower.after_change {x : ℝ} (lo : switch ≤ x) (hi : x ≤ 250010 / 1000000) :
+  IsLeast {m | ∃ d, AtLimit x d ∧ weight d = m} challengerMass ∧
+    ∀ (d : D), AtLimit x d ∧ weight d = challengerMass ↔ d = challenger
+Tower.switch_bounds : 2500093498682694 / 10 ^ 16 < switch ∧ switch < 2500093498682695 / 10 ^ 16
+Tower.mass_drop : optimum - challengerMass = 264 / 1000
+'Tower.seven_iff' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.second_minimum' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.second_iff' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.first_change' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.before_change' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.after_change' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Tower.mass_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.runner_mass_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+31 modules checked.

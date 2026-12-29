@@ -1,0 +1,16 @@
+A Lean proof of global optimality for the discrete 72-bar tower
+Copyright 2026 Nicholas Oxford
+
+The Lean project, certificate data, software, verification records and
+repository documentation are distributed under the Apache License 2.0.
+The paper, its TeX source and its PDF renditions are licensed separately
+under CC BY 4.0. These terms apply by content, including in archive/ and
+lean/paper/. See LICENSE and paper/LICENSE.md.
+
+OpenAI's ChatGPT and Codex assisted extensively with the mathematics,
+implementation, computational checks and writing. Prior researchers
+reported the winning designs and the lighter infeasible candidate.
+See the paper and docs/sources.md for credit and scope.
+
+Lean and Mathlib are external dependencies with their own licenses.
+No third-party article or dependency tree is redistributed here.

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Cite this version for the proof and certificates. The paper is licensed separately under CC BY 4.0. Developed with extensive assistance from OpenAI's ChatGPT and Codex."
+title: "A Lean proof of global optimality for the discrete 72-bar tower"
+type: software
+authors:
+  - family-names: Oxford
+    given-names: Nicholas
+    orcid: "https://orcid.org/0009-0002-1234-468X"
+version: "1.0.0"
+date-released: 2026-12-29
+doi: "10.5281/zenodo.25769677"
+repository-code: "https://github.com/nicholasoxford/tower-72-optimality"
+license: Apache-2.0
+abstract: >-
+  Lean 4.24.0 formalization, integer certificates and reproduction scripts
+  for the discrete two-load 72-bar truss without Euler buckling. The proof
+  classifies all minimizers at the first two feasible masses and establishes
+  the exact horizontal roof displacement limit at which a lighter assignment
+  becomes possible. Finite computations rely on native_decide.
+keywords:
+  - discrete structural optimization
+  - 72-bar truss
+  - Lean 4
+  - computer-assisted proof
+  - formal verification
