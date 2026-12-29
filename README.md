@@ -1,6 +1,6 @@
 # A Lean proof of global optimality for the discrete 72-bar tower
 
-**[Nicholas Oxford](https://orcid.org/0009-0002-1234-468X)** · Lean 4.24.0 · [Release v1.0.0](https://github.com/nicholasoxford/tower-72-optimality/releases/tag/v1.0.0) · [DOI 10.5281/zenodo.25769677](https://doi.org/10.5281/zenodo.25769677)
+**[Nicholas Oxford](https://orcid.org/0009-0002-1234-468X)** · [Hexagon preprint](https://hexagonmath.org/2612.11581v1) · Lean 4.24.0 · [Release v1.0.0](https://github.com/nicholasoxford/tower-72-optimality/releases/tag/v1.0.0) · [DOI 10.5281/zenodo.25769677](https://doi.org/10.5281/zenodo.25769677)
 
 [Preprint (PDF)](paper/Tower-72-Preprint.pdf) · [LaTeX](paper/Tower-72-Preprint.tex) · [Proof audit](docs/audit.md) · [Verification](docs/verification.md) · [Cite](CITATION.cff)
 

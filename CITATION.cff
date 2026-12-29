@@ -25,3 +25,14 @@ keywords:
   - Lean 4
   - computer-assisted proof
   - formal verification
+references:
+  - type: article
+    status: preprint
+    authors:
+      - family-names: Oxford
+        given-names: Nicholas
+        orcid: "https://orcid.org/0009-0002-1234-468X"
+    title: "A Lean proof of global optimality for the discrete 72-bar tower"
+    year: 2026
+    url: "https://hexagonmath.org/2612.11581v1"
+    license: CC-BY-4.0
