@@ -23,6 +23,12 @@ The last command includes the first three. It uses the [Lake lockfile](../lean/l
 
 The node counts describe the supplemental Python traversal. Its output is compared with the original log. The proof uses Lean’s own coverage argument and integer evaluation. Compiler trust enters via `native_decide`. Neither the Python generator nor this separate replay is a premise of the Lean theorems.
 
+## Public release
+
+The [Linux run](https://github.com/nicholasoxford/tower-72-optimality/actions/runs/52617137244) built [commit 8441a4a](https://github.com/nicholasoxford/tower-72-optimality/tree/8441a4a03ea771e6602eed33ae021848e0bf0146) at tag v1.0.0. Its [Lean transcript](../evidence/linux-lean.log) records 31 successful builds and the same 26 axiom dependencies. The Python, physical, rejection and downstream statement logs matched their macOS counterparts byte for byte. The [paper build and source checks](https://github.com/nicholasoxford/tower-72-optimality/actions/runs/52617137470) also passed.
+
+The [GitHub release](https://github.com/nicholasoxford/tower-72-optimality/releases/tag/v1.0.0) and [Zenodo record](https://doi.org/10.5281/zenodo.25769677) carry the same six files. Both generated GitHub source archives contain all 81 tracked files from the tag. The default branch also carries links and verification evidence added after publication. For a reproducible citation use version 1.0.0 and its DOI.
+
 ## Files and paper
 
 [SHA256SUMS](../SHA256SUMS) covers the original downloads, top-level paper and lockfile. [lean/](../lean/) is the unpacked final preprint ZIP plus the lockfile. The three original downloads are retained under [archive/](../archive/). The standalone PDF and the PDF inside the ZIP have different binary encodings. The extracted text and URL lists agreed, and all eight pages produced identical PNGs using Poppler at a 1,000-pixel long edge. Both files remain unchanged.

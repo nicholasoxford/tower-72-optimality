@@ -1,6 +1,8 @@
 # A Lean proof of global optimality for the discrete 72-bar tower
 
-**[Nicholas Oxford](https://orcid.org/0009-0002-1234-468X)** · [Preprint (PDF)](paper/Tower-72-Preprint.pdf) · [LaTeX](paper/Tower-72-Preprint.tex) · [Proof audit](docs/audit.md) · [Verification](docs/verification.md) · [Cite](CITATION.cff)
+**[Nicholas Oxford](https://orcid.org/0009-0002-1234-468X)** · Lean 4.24.0 · [Release v1.0.0](https://github.com/nicholasoxford/tower-72-optimality/releases/tag/v1.0.0) · [DOI 10.5281/zenodo.25769677](https://doi.org/10.5281/zenodo.25769677)
+
+[Preprint (PDF)](paper/Tower-72-Preprint.pdf) · [LaTeX](paper/Tower-72-Preprint.tex) · [Proof audit](docs/audit.md) · [Verification](docs/verification.md) · [Cite](CITATION.cff)
 
 How light can a 72-bar tower be if every member must come from a fixed catalog? For the two-load, 64-section benchmark without Euler buckling, **exactly three assignments attain 389.33416973 lbm**. Earlier researchers reported these designs. The contribution here is the proof over all $64^{16}=2^{96}$ assignments, the complete classification at the first two masses, and the exact threshold at which a lighter design becomes feasible.
 
@@ -41,7 +43,7 @@ Virtual work gives a necessary inequality whose terms depend on individual group
 
 ## Reproduce
 
-With Git, Bash, Python 3.10+ and [elan](https://github.com/leanprover/elan) installed, run from a clean checkout.
+Download the [complete distribution](https://github.com/nicholasoxford/tower-72-optimality/releases/download/v1.0.0/tower-72-optimality-1.0.0.zip) or use a fresh checkout of [the tagged commit](https://github.com/nicholasoxford/tower-72-optimality/tree/8441a4a03ea771e6602eed33ae021848e0bf0146). With Git, Bash, Python 3.10+ and [elan](https://github.com/leanprover/elan) installed, run these commands in the project root.
 
 ```sh
 python3 scripts/integrity.py  # Original files and checksums
@@ -50,8 +52,8 @@ bash scripts/verify.sh        # Full build and both certificate rejection tests
 bash scripts/paper.sh         # Optional pdfLaTeX build
 ```
 
-The [fresh Apple silicon build](evidence/lean.log) compiled all 31 modules. All 26 axiom reports matched the original reports. [Three downstream checks](evidence/statements.log) passed. [GitHub Actions](https://github.com/nicholasoxford/tower-72-optimality/actions) runs the verification on Linux.
+The [macOS](evidence/lean.log) and [Linux](evidence/linux-lean.log) builds each compiled all 31 modules, matched all 26 original axiom reports and passed [three downstream checks](evidence/statements.log). Both rejected the two intentionally corrupted certificates. See the [Lean run](https://github.com/nicholasoxford/tower-72-optimality/actions/runs/52617137244) and [source and manuscript run](https://github.com/nicholasoxford/tower-72-optimality/actions/runs/52617137470) for v1.0.0.
 
 **Trust and scope.** The finite checks use `native_decide`, so Lean’s native compiler and evaluator are trusted. The main proofs use `propext`, `Classical.choice`, `Quot.sound`, `Lean.ofReduceBool` and `Lean.trustCompiler`. There are no added project axioms or unfinished proofs. The model assumes linear elasticity, ideal pins and fixed geometry. It excludes buckling and self-weight loads. It offers no construction safety certification.
 
-**Research status.** OpenAI’s ChatGPT and Codex assisted extensively with the mathematics, formalization, computation, audit and manuscript. Independent human peer review is invited. [Apache 2.0](LICENSE) covers the code, certificates and documentation. The [paper and TeX](paper/LICENSE.md) are CC BY 4.0. See [NOTICE](NOTICE) and the [original files](archive/).
+**Research status.** OpenAI’s ChatGPT and Codex assisted extensively with the mathematics, formalization, computation, audit and manuscript. The author checked parts of the mathematics and Lean code. Independent human peer review is invited. [Apache 2.0](LICENSE) covers the code, certificates and documentation. The [paper and TeX](paper/LICENSE.md) are CC BY 4.0. See [NOTICE](NOTICE) and the [original files](archive/).
