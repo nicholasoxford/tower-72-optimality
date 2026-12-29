@@ -1,0 +1,7 @@
+Checked dual balance at 17 x 2 x 48 coordinates and locality on every member.
+Recomputed scores from geometry for all 16896 options for each of 17 rows.
+Nominal 16 constraints. Domain sizes after fixed-point filtering: [89, 7, 9, 84, 7, 9, 93, 7, 13, 16, 15, 21]
+1414 domain states examined. Survivors: ['W1', 'W2', 'W3']
+Extended 17 constraints. Domain sizes after fixed-point filtering: [91, 7, 9, 84, 7, 9, 93, 7, 13, 17, 15, 21]
+1676 domain states examined. Survivors: ['R1', 'R2', 'R3', 'T', 'W1', 'W2', 'W3']
+PASS for both mass windows, using unfloored bounds and adaptive branching.

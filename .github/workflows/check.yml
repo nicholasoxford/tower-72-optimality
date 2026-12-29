@@ -16,6 +16,10 @@ jobs:
           python3 scripts/physical.py
           sh lean/reproduce.sh > replay.log
           diff -u lean/logs/python.txt replay.log
+      - name: Reconstruct the inequalities and search by smallest domain
+        run: |
+          python3 audit/separate_search.py . > separate-search.log
+          diff -u evidence/separate-search.log separate-search.log
       - name: Build the eight-page paper
         run: |
           sudo apt-get update -qq

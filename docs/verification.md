@@ -29,6 +29,18 @@ The [Linux run](https://github.com/nicholasoxford/tower-72-optimality/actions/ru
 
 The [GitHub release](https://github.com/nicholasoxford/tower-72-optimality/releases/tag/v1.0.0) and [Zenodo record](https://doi.org/10.5281/zenodo.25769677) carry the same six files. Both generated GitHub source archives contain all 81 tracked files from the tag. The default branch also carries links and verification evidence added after publication. For a reproducible citation use version 1.0.0 and its DOI.
 
+## Additional search check on the default branch
+
+After the release, a [standalone Python check](../audit/separate_search.py) repeated the exclusions with a different traversal. It reads only the manuscript catalog and the 17 certificate rows. From a checkout of the default branch, pass the extracted version 1.0.0 directory as the argument. Use `.` to check the current tree.
+
+```sh
+python3 audit/separate_search.py /path/to/tower-72-optimality-1.0.0
+```
+
+The check builds the extension matrix from endpoints in grid units. It tests the 1,632 dual balance equations and projects the three basis fields of each story onto every bar to test locality. For squared grid length $n$ and integer area code $a$, the scaled stiffness is $800Qa/n^{3/2}$. Integer squaring checks its enclosures. The two response bounds and the mass bound are combined before the final floor operation in Eq. (13). This check retains those full signed integers, omitting that last rounding step.
+
+For each constraint, an option can be removed if its cost plus the sum of all other group minima exceeds the budget. No completion can cost less in that constraint. Repeat until the domains stop shrinking, then split the smallest remaining nonsingleton domain. Every surviving assignment follows exactly one branch. The [output](../evidence/separate-search.log) lists three candidates in the nominal window and seven in the extended window. Counts of visited domain states refer only to this traversal. The separate [physical calculation](../scripts/physical.py) checks the candidates. Both checks share the benchmark and certificate inputs with the Lean proof and received AI assistance.
+
 ## Files and paper
 
 [SHA256SUMS](../SHA256SUMS) covers the original downloads, top-level paper and lockfile. [lean/](../lean/) is the unpacked final preprint ZIP plus the lockfile. The three original downloads are retained under [archive/](../archive/). The standalone PDF and the PDF inside the ZIP have different binary encodings. The extracted text and URL lists agreed, and all eight pages produced identical PNGs using Poppler at a 1,000-pixel long edge. Both files remain unchanged.

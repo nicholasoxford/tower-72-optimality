@@ -54,6 +54,8 @@ bash scripts/paper.sh         # Optional pdfLaTeX build
 
 The [macOS](evidence/lean.log) and [Linux](evidence/linux-lean.log) builds each compiled all 31 modules, matched all 26 original axiom reports and passed [three downstream checks](evidence/statements.log). Both rejected the two intentionally corrupted certificates. See the [Lean run](https://github.com/nicholasoxford/tower-72-optimality/actions/runs/52617137244) and [source and manuscript run](https://github.com/nicholasoxford/tower-72-optimality/actions/runs/52617137470) for v1.0.0.
 
+The [supplemental search check](docs/verification.md#additional-search-check-on-the-default-branch) on this branch uses a different traversal and the full integer inequalities. It recovered the same three and seven candidates from the release inputs.
+
 **Trust and scope.** The finite checks use `native_decide`, so Lean’s native compiler and evaluator are trusted. The main proofs use `propext`, `Classical.choice`, `Quot.sound`, `Lean.ofReduceBool` and `Lean.trustCompiler`. There are no added project axioms or unfinished proofs. The model assumes linear elasticity, ideal pins and fixed geometry. It excludes buckling and self-weight loads. It offers no construction safety certification.
 
 **Research status.** OpenAI’s ChatGPT and Codex assisted extensively with the mathematics, formalization, computation, audit and manuscript. The author checked parts of the mathematics and Lean code. Independent human peer review is invited. [Apache 2.0](LICENSE) covers the code, certificates and documentation. The [paper and TeX](paper/LICENSE.md) are CC BY 4.0. See [NOTICE](NOTICE) and the [original files](archive/).
